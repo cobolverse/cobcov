@@ -1,0 +1,31 @@
+       TESTSUITE "Invoice pricing"
+       PROGRAM "invoice.cbl"
+
+       BEFORE-EACH
+           MOVE 1 TO WS-LINES
+           MOVE 1 TO WS-QTY(1)
+
+       TESTCASE "gold customers get 15 percent off"
+           MOVE "G" TO WS-TIER
+           MOVE 200.00 TO WS-PRICE(1)
+           PERFORM PRICE-ORDER
+           EXPECT WS-DISCOUNT TO BE 30
+           EXPECT WS-SHIPPING TO BE 0
+
+       TESTCASE "bronze customers get 5 percent off"
+           MOVE "B" TO WS-TIER
+           MOVE 40.00 TO WS-PRICE(1)
+           PERFORM PRICE-ORDER
+           EXPECT WS-DISCOUNT TO BE 2
+           EXPECT WS-SHIPPING TO BE 7.50
+           EXPECT WS-TOTAL TO BE 45.50
+
+       TESTCASE "lines add up"
+           MOVE 3 TO WS-LINES
+           MOVE 2 TO WS-QTY(2)
+           MOVE 3 TO WS-QTY(3)
+           MOVE 1.00 TO WS-PRICE(1)
+           MOVE 2.00 TO WS-PRICE(2)
+           MOVE 3.00 TO WS-PRICE(3)
+           PERFORM ADD-LINES
+           EXPECT WS-SUBTOTAL TO BE 14

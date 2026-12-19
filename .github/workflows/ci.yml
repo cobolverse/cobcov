@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: tests (python ${{ matrix.python }}, ${{ matrix.parser }} parser)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.9"
+            parser: legacy
+          - python: "3.13"
+            parser: cobfront
+    env:
+      COBOL2RUST_PARSER: ${{ matrix.parser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: lcov (genhtml checks our lcov output)
+        run: sudo apt-get update && sudo apt-get install -y lcov
+      - name: Fetch cobol2rust and cutlass
+        run: |
+          git clone --depth 1 https://github.com/iladin/cobol2rust ../cobol2rust
+          git clone --depth 1 https://github.com/iladin/cutlass ../cutlass
+      - name: Build cobfront for cobol2rust
+        if: matrix.parser == 'cobfront'
+        run: ../cobol2rust/tools/get-cobfront.sh
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+
+  coverage:
+    # cobcov used the way a COBOL project would: through the action in this repo
+    name: coverage of the examples
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+      - name: Run the program, then its unit tests, with coverage
+        run: |
+          cobcov run examples/invoice.cbl
+          cobcov cutlass examples/invoice.cut --junit build/junit.xml
+      - name: Reports
+        run: |
+          cobcov report --github-summary \
+            -f text \
+            -f lcov -o build/lcov.info \
+            -f cobertura -o build/cobertura.xml \
+            -f html -o build/coverage/index.html \
+            -f badge -o build/coverage/badge.json \
+            --fail-under 80
+      - name: genhtml reads the lcov file
+        run: |
+          sudo apt-get install -y lcov >/dev/null
+          genhtml --branch-coverage -q -o build/genhtml build/lcov.info
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: build/

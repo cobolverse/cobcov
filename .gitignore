@@ -1,0 +1,4 @@
+.cobcov/
+build/
+__pycache__/
+*.pyc

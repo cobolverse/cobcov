@@ -1,0 +1,52 @@
+name: Set up cobcov
+description: >
+  Puts cobcov (code coverage for COBOL) on PATH, with cobol2rust, cobfront
+  and cutlass beside it, so later steps can run `cobcov run`, `cobcov cutlass`
+  and `cobcov report`.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  cobol2rust-ref:
+    description: cobol2rust branch, tag or commit
+    default: main
+  cobfront:
+    description: build cobfront, cobol2rust's shared parser (right line numbers after COPY)
+    default: "true"
+  cutlass:
+    description: also fetch cutlass, for `cobcov cutlass`
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Rust
+      shell: bash
+      run: |
+        command -v rustc >/dev/null || {
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          source "$HOME/.cargo/env"
+        }
+        rustc --version
+    - name: cobol2rust, cutlass and cobcov
+      shell: bash
+      env:
+        C2R_REF: ${{ inputs.cobol2rust-ref }}
+        WANT_CUTLASS: ${{ inputs.cutlass }}
+        WANT_COBFRONT: ${{ inputs.cobfront }}
+      run: |
+        tools="$RUNNER_TEMP/cobcov-tools"
+        mkdir -p "$tools/bin"
+        git clone --quiet https://github.com/iladin/cobol2rust "$tools/cobol2rust"
+        git -C "$tools/cobol2rust" checkout --quiet "$C2R_REF"
+        if [ "$WANT_COBFRONT" = "true" ]; then
+          PATH="$HOME/.cargo/bin:$PATH" "$tools/cobol2rust/tools/get-cobfront.sh"
+        fi
+        if [ "$WANT_CUTLASS" = "true" ]; then
+          git clone --quiet --depth 1 https://github.com/iladin/cutlass "$tools/cutlass"
+          echo "COBCOV_CUTLASS=$tools/cutlass/cutlass.py" >> "$GITHUB_ENV"
+        fi
+        printf '#!/bin/sh\nexec python3 "%s/cobcov.py" "$@"\n' "$GITHUB_ACTION_PATH" > "$tools/bin/cobcov"
+        chmod +x "$tools/bin/cobcov"
+        echo "$tools/bin" >> "$GITHUB_PATH"
+        echo "COBCOV_COBOL2RUST=$tools/cobol2rust/cobol2rust.py" >> "$GITHUB_ENV"
