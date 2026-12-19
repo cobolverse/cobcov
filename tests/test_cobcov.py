@@ -270,12 +270,14 @@ class EndToEnd(unittest.TestCase):
     def test_reports(self):
         self.run_ok("run", "-q", os.path.join(EXAMPLES, "invoice.cbl"))
         out = os.path.join(self.tmp, "out")
-        self.run_ok("report", "-f", "lcov", "-o", os.path.join(out, "lcov.info"),
+        r = self.run_ok("report", "-f", "text",
+                        "-f", "lcov", "-o", os.path.join(out, "lcov.info"),
                     "-f", "cobertura", "-o", os.path.join(out, "cobertura.xml"),
                     "-f", "json", "-o", os.path.join(out, "cov.json"),
                     "-f", "html", "-o", os.path.join(out, "index.html"),
                     "-f", "markdown", "-o", os.path.join(out, "cov.md"),
                     "-f", "badge", "-o", os.path.join(out, "badge.json"))
+        self.assertIn("TOTAL", r.stdout)            # -f text went to stdout
         lcov = read(os.path.join(out, "lcov.info"))
         self.assertTrue(lcov.startswith("TN:\nSF:"))
         self.assertTrue(lcov.rstrip().endswith("end_of_record"))

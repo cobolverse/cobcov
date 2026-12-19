@@ -1158,14 +1158,29 @@ def cmd_cutlass(a, extra):
     return r.returncode
 
 
+class _Format(argparse.Action):
+    def __call__(self, parser, ns, value, option_string=None):
+        outs = list(getattr(ns, "outputs", None) or [])
+        outs.append([value, None])
+        ns.outputs = outs
+
+
+class _Output(argparse.Action):
+    """-o names the file for the -f just before it."""
+    def __call__(self, parser, ns, value, option_string=None):
+        outs = list(getattr(ns, "outputs", None) or [])
+        if not outs:
+            outs.append(["text", None])
+        if outs[-1][1] is not None:
+            parser.error(f"-o {value}: give a -f before each -o")
+        outs[-1][1] = value
+        ns.outputs = outs
+
+
 def cmd_report(a):
     data = load_data(a.data or [data_dir(None)])
-    fmts = a.format or ["text"]
-    outs = a.output or []
-    if len(outs) > len(fmts):
-        raise CovError("more -o files than --format choices")
-    for i, fmt in enumerate(fmts):
-        _write(FORMATS[fmt](data, a), outs[i] if i < len(outs) else None)
+    for fmt, path in getattr(a, "outputs", None) or [["text", None]]:
+        _write(FORMATS[fmt](data, a), path)
     if os.environ.get("GITHUB_STEP_SUMMARY") and a.github_summary:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write(report_markdown(data, a.base))
@@ -1257,10 +1272,10 @@ def main(argv=None):
 
     p = sub.add_parser("report", help="report everything recorded so far")
     data_opt(p, many=True)
-    p.add_argument("-f", "--format", action="append", choices=sorted(FORMATS),
+    p.add_argument("-f", "--format", action=_Format, choices=sorted(FORMATS),
                    help="text (default), lcov, cobertura, json, markdown, html, badge; repeatable")
-    p.add_argument("-o", "--output", action="append", metavar="FILE",
-                   help="file for the matching --format (default stdout); repeatable")
+    p.add_argument("-o", "--output", action=_Output, metavar="FILE",
+                   help="file for the -f before it (default stdout); repeatable")
     p.add_argument("--base", help="paths in reports are relative to this (default: cwd)")
     p.add_argument("--no-missing", action="store_true", help="text: leave out the not-covered list")
     p.add_argument("--test-name", help="lcov TN: name")
