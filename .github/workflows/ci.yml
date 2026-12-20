@@ -18,7 +18,7 @@ jobs:
     uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
     with:
       name: tests (python ${{ matrix.python }}, ${{ matrix.parser }} parser)
-      runs-on: ubuntu-24.04
+      runs-on: ubuntu-latest
       python: ${{ matrix.python }}
       rust: stable
       apt: lcov  # genhtml checks our lcov output
@@ -36,7 +36,7 @@ jobs:
   coverage:
     # cobcov used the way a COBOL project would: through the action in this repo
     name: coverage of the examples
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./
