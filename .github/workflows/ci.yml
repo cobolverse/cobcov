@@ -29,8 +29,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
       - name: Fetch cobol2rust and cutlass
         run: |
-          git clone --depth 1 https://github.com/iladin/cobol2rust ../cobol2rust
-          git clone --depth 1 https://github.com/iladin/cutlass ../cutlass
+          git clone --depth 1 https://github.com/cobolverse/cobol2rust ../cobol2rust
+          git clone --depth 1 https://github.com/cobolverse/cutlass ../cutlass
       - name: Build cobfront for cobol2rust
         if: matrix.parser == 'cobfront'
         run: ../cobol2rust/tools/get-cobfront.sh

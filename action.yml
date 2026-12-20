@@ -37,13 +37,13 @@ runs:
       run: |
         tools="$RUNNER_TEMP/cobcov-tools"
         mkdir -p "$tools/bin"
-        git clone --quiet https://github.com/iladin/cobol2rust "$tools/cobol2rust"
+        git clone --quiet https://github.com/cobolverse/cobol2rust "$tools/cobol2rust"
         git -C "$tools/cobol2rust" checkout --quiet "$C2R_REF"
         if [ "$WANT_COBFRONT" = "true" ]; then
           PATH="$HOME/.cargo/bin:$PATH" "$tools/cobol2rust/tools/get-cobfront.sh"
         fi
         if [ "$WANT_CUTLASS" = "true" ]; then
-          git clone --quiet --depth 1 https://github.com/iladin/cutlass "$tools/cutlass"
+          git clone --quiet --depth 1 https://github.com/cobolverse/cutlass "$tools/cutlass"
           echo "COBCOV_CUTLASS=$tools/cutlass/cutlass.py" >> "$GITHUB_ENV"
         fi
         printf '#!/bin/sh\nexec python3 "%s/cobcov.py" "$@"\n' "$GITHUB_ACTION_PATH" > "$tools/bin/cobcov"
