@@ -77,7 +77,7 @@ def find_cobol2rust(explicit=None):
             return _script_argv(os.path.normpath(p))
     raise CovError(
         "cobol2rust not found: pass --cobol2rust PATH, set COBCOV_COBOL2RUST, "
-        "or put cobol2rust.py on PATH (https://github.com/iladin/cobol2rust)")
+        "or put cobol2rust.py on PATH (https://github.com/cobolverse/cobol2rust)")
 
 
 def find_cutlass(explicit=None):
@@ -95,7 +95,7 @@ def find_cutlass(explicit=None):
         return _script_argv(os.path.normpath(p))
     raise CovError(
         "cutlass not found: pass --cutlass PATH, set COBCOV_CUTLASS, or put "
-        "cutlass.py on PATH (https://github.com/iladin/cutlass)")
+        "cutlass.py on PATH (https://github.com/cobolverse/cutlass)")
 
 
 def _sha(path):

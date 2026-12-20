@@ -51,9 +51,9 @@ thing line coverage alone misses.
 
 ## How it works
 
-[cobol2rust](https://github.com/iladin/cobol2rust) compiles each COBOL
+[cobol2rust](https://github.com/cobolverse/cobol2rust) compiles each COBOL
 statement to one block of a state machine, and its `--trace` build (made
-for the [cobrewind](https://github.com/iladin/cobrewind) time-travel
+for the [cobrewind](https://github.com/cobolverse/cobrewind) time-travel
 debugger) writes one line per block it runs. cobcov builds the program that
 way and reads the trace as the program writes it, through a pipe, so
 nothing big lands on disk. It counts:
@@ -81,12 +81,12 @@ the statement that failed.
 
 Python 3.9+ (standard library only), `rustc`, and cobol2rust with `--trace`
 (merged Dec 19, 2026). For unit-test coverage, also
-[cutlass](https://github.com/iladin/cutlass).
+[cutlass](https://github.com/cobolverse/cutlass).
 
 ```sh
-git clone https://github.com/iladin/cobol2rust
-git clone https://github.com/iladin/cutlass      # for cobcov cutlass
-git clone https://github.com/iladin/cobcov
+git clone https://github.com/cobolverse/cobol2rust
+git clone https://github.com/cobolverse/cutlass      # for cobcov cutlass
+git clone https://github.com/cobolverse/cobcov
 cobol2rust/tools/get-cobfront.sh                 # recommended: right line numbers after COPY
 ln -s $PWD/cobcov/cobcov.py ~/.local/bin/cobcov
 ```
@@ -100,7 +100,7 @@ cutlass the same way (`--cutlass`, `$COBCOV_CUTLASS`).
 | Command | What it does |
 |---|---|
 | `cobcov run PROG.cbl [--stdin FILE] [-- ARGS]` | build (cached until the source or a copybook changes), run once, record |
-| `cobcov cutlass SUITE.cut... [cutlass options]` | run [cutlass](https://github.com/iladin/cutlass) unit tests with coverage; counts land on the program under test, not on cutlass's generated test driver |
+| `cobcov cutlass SUITE.cut... [cutlass options]` | run [cutlass](https://github.com/cobolverse/cutlass) unit tests with coverage; counts land on the program under test, not on cutlass's generated test driver |
 | `cobcov report [-f FORMAT [-o FILE]]...` | merge everything recorded and report it; `-f` and `-o` pair up and repeat |
 | `cobcov annotate [PROG.cbl...]` | the source, gcov style: count, line number, text, then each branch outcome |
 | `cobcov reset [--all]` | forget the recorded runs (`--all`: the cached builds too) |
@@ -122,7 +122,7 @@ This repository is also a GitHub Action that sets cobcov up:
 ```yaml
     steps:
       - uses: actions/checkout@v4
-      - uses: iladin/cobcov@main         # cobcov, cobol2rust, cobfront, cutlass
+      - uses: cobolverse/cobcov@main         # cobcov, cobol2rust, cobfront, cutlass
       - run: cobcov cutlass tests --junit build/junit.xml
       - run: |
           cobcov report --github-summary -f text \
@@ -154,7 +154,7 @@ coverage:
 
 ## In the editor
 
-[cobls](https://github.com/iladin/cobls), the COBOL language server's VS Code
+[cobls](https://github.com/cobolverse/cobls), the COBOL language server's VS Code
 extension, reads `lcov.info` and shows it in VS Code's own coverage view:
 green and red gutters, branch counts, and per-file percentages in the
 explorer. Any lcov gutter extension works too.
