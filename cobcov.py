@@ -778,14 +778,29 @@ def missing(fd):
     return out
 
 
+def _lcov_fn_line(start, next_start, lh):
+    """The line an lcov FN record names: the paragraph's first statement.
+
+    A paragraph header (MAIN.) is not an executable line, so it has no DA
+    record, and genhtml in lcov 2.0 (Ubuntu 26.04) stops with "unexpected
+    category UNK" on an FN line without one. A paragraph with no statements
+    keeps its header line.
+    """
+    for ln in sorted(lh):
+        if ln >= start and (next_start is None or ln < next_start):
+            return ln
+    return start
+
+
 def report_lcov(data, test_name=""):
     out = []
     for path, fd in _sorted_files(data):
         out.append(f"TN:{test_name}")
         out.append(f"SF:{path}")
         paras = sorted(fd["paragraphs"].items(), key=lambda kv: kv[1]["line"])
-        for name, p in paras:
-            out.append(f"FN:{p['line']},{name}")
+        lh = line_hits(fd)
+        for i, (name, p) in enumerate(paras):
+            out.append(f"FN:{_lcov_fn_line(p['line'], paras[i + 1][1]['line'] if i + 1 < len(paras) else None, lh)},{name}")
         for name, p in paras:
             out.append(f"FNDA:{p['hits']},{name}")
         out.append(f"FNF:{len(paras)}")
@@ -800,7 +815,6 @@ def report_lcov(data, test_name=""):
                     hbr += 1 if h else 0
         out.append(f"BRF:{nbr}")
         out.append(f"BRH:{hbr}")
-        lh = line_hits(fd)
         for ln in sorted(lh):
             out.append(f"DA:{ln},{lh[ln]}")
         out.append(f"LF:{len(lh)}")
