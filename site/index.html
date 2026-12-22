@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobcov: code coverage for COBOL</title>
+<meta name="description" content="Which paragraphs ran, which lines, and which way every IF, EVALUATE, loop and AT END went. Reports as text, lcov, Cobertura, HTML and more.">
+<meta property="og:title" content="cobcov: code coverage for COBOL">
+<meta property="og:description" content="Tick a test and watch the lines it reaches turn green.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='22' fill='%231c9a60'/><rect y='22' width='32' height='10' fill='%23cf3a22'/></svg>">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the demo</a>
+<header class="wrap top">
+  <a class="name" href="./">cobcov</a>
+  <a class="opt" href="#reports">Reports</a>
+  <a class="opt" href="#use">Use it</a>
+  <a href="https://github.com/cobolverse/cobcov">GitHub</a>
+</header>
+<main>
+<div class="wrap hero">
+  <h1>See which COBOL your tests never ran</h1>
+  <p class="lead">cobcov counts every line, paragraph and branch of a COBOL program while its tests run. Tick a test below to add it to the run.</p>
+</div>
+<div class="wrap lab" id="lab">
+  <div>
+    <fieldset class="tests"><legend>Tests for invoice.cbl</legend><div id="tests"></div></fieldset>
+    <dl class="meters">
+      <div><dt>Lines</dt><dd id="lines"></dd><i></i></div>
+      <div><dt>Branches</dt><dd id="branches"></dd><i></i></div>
+    </dl>
+    <p id="next" role="status"></p>
+  </div>
+  <div class="source">
+    <div class="pane"><header>invoice.cbl <span class="right">line, source, times run</span></header><pre id="src" tabindex="0" aria-label="invoice.cbl with coverage"></pre></div>
+    <p class="key"><span class="ran">ran</span> <span class="part">ran, but not every way</span> <span class="missed">never ran</span></p>
+  </div>
+</div>
+<section>
+  <div class="wrap cols">
+    <div><h2>Lines aren't enough</h2>
+      <p>With the first three tests ticked, <code>EVALUATE TRUE</code> has run several times, so line coverage calls it done. Branch coverage shows that nobody has tried a silver customer.</p>
+      <p>cobcov reports a branch for each side of an <code>IF</code>, each <code>WHEN</code>, a loop's body and its exit, <code>AT END</code> and <code>ON OVERFLOW</code>.</p></div>
+    <div><h2>Every run adds up</h2>
+      <p>Each run writes one small file. Reports add them together by source file and line, so unit tests, whole-program runs and different programs that share a copybook all count.</p>
+      <p>This page does the same addition. The counts were recorded by cobcov when the page was built, one run per test.</p></div>
+  </div>
+</section>
+<section class="band" id="reports">
+  <div class="wrap">
+    <h2>Reports for whatever reads them</h2>
+    <p>These are real reports of the first three tests.</p>
+    <div class="row" role="tablist" id="formats" style="margin-block:1.2rem"></div>
+    <div class="pane"><pre id="report" tabindex="0" style="max-height:30rem"></pre></div>
+    <p><a href="report/index.html">Open the one-page HTML report</a>. There is also <code>badge</code>, for shields.io.</p>
+  </div>
+</section>
+<section id="use">
+  <div class="wrap cols">
+    <div><h2>In GitHub Actions</h2>
+      <p>The repository is an action that sets up cobcov, <a href="https://cobolverse.github.io/cobol2rust/">cobol2rust</a> and <a href="https://cobolverse.github.io/cutlass/">cutlass</a>.</p>
+      <div class="pane"><pre>- uses: actions/checkout@v4
+- uses: cobolverse/cobcov@main
+- run: cobcov cutlass tests
+- run: cobcov report --github-summary --fail-under 80</pre></div></div>
+    <div><h2>On your machine</h2>
+      <p>You need Python 3.9 or newer and rustc.</p>
+      <div class="pane"><pre>git clone https://github.com/cobolverse/cobol2rust
+git clone https://github.com/cobolverse/cutlass
+git clone https://github.com/cobolverse/cobcov
+python3 cobcov/cobcov.py run prog.cbl
+python3 cobcov/cobcov.py report</pre></div>
+      <p>Programs must compile with cobol2rust, which does the counting. The <a href="https://github.com/cobolverse/cobcov#readme">README</a> lists the options and limits.</p></div>
+  </div>
+</section>
+</main>
+<footer class="end"><div class="wrap">
+  <p>Part of <a href="https://cobolverse.github.io/">cobolverse</a>. <a href="https://cobolverse.github.io/cobls/">cobls</a> shows this coverage in VS Code, and <a href="https://cobolverse.github.io/cobrewind/">cobrewind</a> replays a run from the same trace. <span class="dim">Built from <a data-commit></a>.</span></p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
