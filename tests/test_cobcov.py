@@ -187,7 +187,8 @@ fn main() {
         data = {"runs": [], "files": rec}
         lcov = cobcov.report_lcov(data)
         self.assertIn("BRDA:6,0,0,0\nBRDA:6,0,1,2", lcov)
-        self.assertIn("FN:2,MAIN\nFNDA:2,MAIN", lcov)
+        # FN names the first statement (line 4): the header (line 2) has no DA
+        self.assertIn("FN:4,MAIN\nFNDA:2,MAIN", lcov)
         self.assertIn("DA:8,0", lcov)
         self.assertIn("LF:5\nLH:4", lcov)
 

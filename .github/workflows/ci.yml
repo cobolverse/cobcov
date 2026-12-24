@@ -7,40 +7,40 @@ on:
 
 jobs:
   test:
-    name: tests (python ${{ matrix.python }}, ${{ matrix.parser }} parser)
-    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
+          # Ubuntu 26.04 (ubuntu-latest) has no Python 3.9, so the 3.9+ promise
+          # in the README is tested on ubuntu-24.04, with its GnuCOBOL 3.1
           - python: "3.9"
             parser: legacy
+            os: ubuntu-24.04
           - python: "3.13"
             parser: cobfront
-    env:
-      COBOL2RUST_PARSER: ${{ matrix.parser }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - uses: dtolnay/rust-toolchain@stable
-      - name: lcov (genhtml checks our lcov output)
-        run: sudo apt-get update && sudo apt-get install -y lcov
-      - name: Fetch cobol2rust and cutlass
-        run: |
-          git clone --depth 1 https://github.com/cobolverse/cobol2rust ../cobol2rust
-          git clone --depth 1 https://github.com/cobolverse/cutlass ../cutlass
-      - name: Build cobfront for cobol2rust
-        if: matrix.parser == 'cobfront'
-        run: ../cobol2rust/tools/get-cobfront.sh
-      - name: Tests
-        run: python -m unittest discover -s tests -v
+            os: ubuntu-latest
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
+    with:
+      name: tests (python ${{ matrix.python }}, ${{ matrix.parser }} parser)
+      runs-on: ${{ matrix.os }}
+      python: ${{ matrix.python }}
+      rust: stable
+      apt: lcov  # genhtml checks our lcov output
+      tools: cobol2rust cutlass
+      env: |
+        COBOL2RUST_PARSER=${{ matrix.parser }}
+      run: |
+        if [ "$COBOL2RUST_PARSER" = cobfront ]; then
+          echo "::group::Build cobfront for cobol2rust"
+          ../cobol2rust/tools/get-cobfront.sh
+          echo "::endgroup::"
+        fi
+        python -m unittest discover -s tests -v
 
   coverage:
     # cobcov used the way a COBOL project would: through the action in this repo
     name: coverage of the examples
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ./
