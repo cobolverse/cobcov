@@ -1,0 +1,16 @@
+       TESTCASE "silver customers get 10 percent off"
+           MOVE "S" TO WS-TIER
+           MOVE 100.00 TO WS-PRICE(1)
+           PERFORM PRICE-ORDER
+           EXPECT WS-DISCOUNT TO BE 10
+
+       TESTCASE "an unknown tier pays full price"
+           MOVE "?" TO WS-TIER
+           MOVE 100.00 TO WS-PRICE(1)
+           PERFORM PRICE-ORDER
+           EXPECT WS-DISCOUNT TO BE 0
+
+       TESTCASE "a refund is the whole total"
+           MOVE 45.50 TO WS-TOTAL
+           PERFORM REFUND-ORDER
+           EXPECT WS-TOTAL TO BE 45.50
